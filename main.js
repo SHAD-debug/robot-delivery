@@ -1,12 +1,6 @@
 import GameScene from './scenes/GameScene.js';
 import UIScene from './scenes/UIScene.js';
-
-export const CONFIG = {
-  WIDTH: 800,
-  HEIGHT: 600,
-  TILE: 16,
-  SCALE: 3,
-};
+import { CONFIG } from './config.js';
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -14,6 +8,7 @@ new Phaser.Game({
   height: CONFIG.HEIGHT,
   pixelArt: true,
   backgroundColor: '#2d2d2d',
-  physics: { default: 'arcade', arcade: { debug: true } },
+  physics: { default: 'arcade', arcade: { debug: false } },
+  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [GameScene, UIScene],
 });
