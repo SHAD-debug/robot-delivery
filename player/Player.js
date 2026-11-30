@@ -1,21 +1,22 @@
+import { CONFIG } from '../config.js';
+import { SHEET_KEY, FRAMES } from '../levels/tiles.js';
+
 export default class Player extends Phaser.Physics.Arcade.Sprite {
 
-static preload(scene) {
-    scene.load.spritesheet(
-        'player_robot',
-        'assets/player/player.png',
-        {
-            frameWidth: 16,
-            frameHeight: 16
-        }
-    );
-}
-
 constructor(scene, x, y) {
-    super(scene, x, y, 'player_robot', 0);
+    super(scene, x, y, SHEET_KEY, FRAMES.robot);
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
+
+    this.setScale(CONFIG.SCALE);
+    this.setDepth(4);
+
+    this.body.setSize(
+        CONFIG.TILE * 0.7,
+        CONFIG.TILE * 0.7,
+        true
+    );
 
     this.setCollideWorldBounds(true);
 
@@ -46,5 +47,9 @@ update() {
 
 addWallCollision(walls) {
     this.scene.physics.add.collider(this, walls);
+}
+
+addObstacleCollision(obstacles) {
+    this.scene.physics.add.collider(this, obstacles);
 }
 }

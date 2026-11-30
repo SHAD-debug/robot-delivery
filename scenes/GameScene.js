@@ -1,3 +1,4 @@
+import Player from '../player/Player.js';
 import { CONFIG } from '../config.js';
 import { LEVELS, validateLevel } from '../levels/levels.js';
 import {
@@ -7,7 +8,7 @@ import {
 
 const T = CONFIG.TILE * CONFIG.SCALE; // 48 بكسل
 const DEBUG = true;            // G شبكة، N/B مراحل، رقم البلاطة تحت الماوس
-const DEBUG_TEST_ROBOT = true; // روبوت تجريبي بالأسهم — زميل الحركة يطفيه ويحط روبوته
+const DEBUG_TEST_ROBOT = false; // روبوت تجريبي بالأسهم — زميل الحركة يطفيه ويحط روبوته
 
 export default class GameScene extends Phaser.Scene {
   constructor() {
@@ -60,11 +61,14 @@ export default class GameScene extends Phaser.Scene {
     this.cameras.main.centerOn(this.spawns.robot.x, this.spawns.robot.y);
 
     // ========== مكان شغل الزملاء ==========
-    // const { x, y } = this.spawns.robot;
-    // this.player = new Player(this, x, y);
-    // this.physics.add.collider(this.player, this.walls);
-    // this.physics.add.collider(this.player, this.obstacles);
-    // this.cameras.main.startFollow(this.player);
+const { x, y } = this.spawns.robot;
+
+this.player = new Player(this, x, y);
+
+this.physics.add.collider(this.player, this.walls);
+this.physics.add.collider(this.player, this.obstacles);
+this.cameras.main.startFollow(this.player);
+
     // this.scene.launch('UIScene');
     // =======================================
 
@@ -295,8 +299,10 @@ export default class GameScene extends Phaser.Scene {
     this.cursors = this.input.keyboard.createCursorKeys();
   }
 
-  update() {
-    if (!this.testRobot) return;
+update() {
+if (this.player) this.player.update();
+
+if (!this.testRobot) return;
     const s = 250, k = this.cursors;
     this.testRobot.setVelocity(
       (k.left.isDown ? -s : 0) + (k.right.isDown ? s : 0),
