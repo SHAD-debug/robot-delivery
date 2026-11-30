@@ -1,4 +1,5 @@
 import Player from '../player/Player.js';
+import TimerBattery from '../timer/GameTimer.js';
 import { CONFIG } from '../config.js';
 import { LEVELS, validateLevel } from '../levels/levels.js';
 import {
@@ -74,6 +75,11 @@ this.cameras.main.startFollow(this.player);
 
     if (DEBUG) this.setupDebug();
     if (DEBUG && DEBUG_TEST_ROBOT) this.spawnTestRobot();
+
+    // Timer and Battery ريماس ووسن
+this.timerBattery = new TimerBattery(this);
+this.timerBattery.start();
+this.timerBattery.createHUD();
   }
 
   // ------------------------------------------------ المراحل
