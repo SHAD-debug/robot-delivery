@@ -1,3 +1,4 @@
+import PackageManager from '../packages/PackageManager.js';
 import Player from '../player/Player.js';
 import TimerBattery from '../timer/GameTimer.js';
 import { CONFIG } from '../config.js';
@@ -27,6 +28,7 @@ export default class GameScene extends Phaser.Scene {
   this.load.spritesheet(SHEET_KEY, 'assets/tiny-city/Tilemap/tilemap_packed.png', {
   frameWidth: CONFIG.TILE, frameHeight: CONFIG.TILE,
   });
+  PackageManager.preload(this);
 }
 
   create() {
@@ -65,12 +67,25 @@ export default class GameScene extends Phaser.Scene {
 const { x, y } = this.spawns.robot;
 
 this.player = new Player(this, x, y);
+//ريماس وسن
+this.packageManager = new PackageManager(this, this.player);
+this.events.once('allPackagesDelivered', () => {
+    this.events.emit('win');
+
+    if (this.hasNextLevel()) {
+        this.time.delayedCall(2000, () => {
+            this.nextLevel();
+        });
+    }
+});
 
 this.physics.add.collider(this.player, this.walls);
 this.physics.add.collider(this.player, this.obstacles);
 this.cameras.main.startFollow(this.player);
 
-    // this.scene.launch('UIScene');
+//ريماس ووسن
+     this.scene.stop('UIScene');
+this.scene.launch('UIScene');
     // =======================================
 
     if (DEBUG) this.setupDebug();
@@ -78,6 +93,14 @@ this.cameras.main.startFollow(this.player);
 
     // Timer and Battery ريماس ووسن
 this.timerBattery = new TimerBattery(this);
+this.events.once('lose', () => {
+    this.physics.pause();
+});
+
+this.events.once('win', () => {
+    this.timerBattery.timer.paused = true;
+    this.physics.pause();
+});
 this.timerBattery.start();
 this.timerBattery.createHUD();
   }
