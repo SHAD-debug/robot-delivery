@@ -3,6 +3,11 @@ export default class MainMenuScene extends Phaser.Scene {
     super('MainMenuScene');
   }
 
+  preload() {
+    // صورة الحرامي للمنيو (نفس الصورة اللي في اللعبة)
+    this.load.image('menuThief', 'assets/thief/thief.png');
+  }
+
   create() {
     const width = this.scale.width;
     const height = this.scale.height;
@@ -10,68 +15,68 @@ export default class MainMenuScene extends Phaser.Scene {
     this.drawCityBackground(width, height);
     this.drawRobot(112, height - 155);
     this.drawDeliveryVan(width - 112, height - 155);
+    this.drawThief(250, height - 182);
 
-    this.add.text(width / 2, 72, 'DASHBOT', {
+    this.add.text(width / 2, 95, 'DASHBOT', {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '58px',
+      fontSize: '90px',
       fontStyle: 'bold',
       color: '#ffc84a',
       stroke: '#17234d',
-      strokeThickness: 10,
+      strokeThickness: 14,
       shadow: {
         color: '#10182f',
         blur: 0,
-        offsetX: 4,
-        offsetY: 5,
+        offsetX: 6,
+        offsetY: 7,
         fill: true
       }
     }).setOrigin(0.5).setDepth(5);
 
-    this.add.text(width / 2, 126, 'CITY DELIVERY ADVENTURE', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '16px',
+    // ملاحظة: لا نستخدم letterSpacing مع العربي لأنه يفصل الحروف
+    this.add.text(width / 2, 172, 'مغامرة التوصيل في المدينة', {
+      fontFamily: 'Tahoma, Arial, sans-serif',
+      fontSize: '24px',
       fontStyle: 'bold',
       color: '#ffffff',
       stroke: '#28588a',
-      strokeThickness: 4,
-      letterSpacing: 2
+      strokeThickness: 4
     }).setOrigin(0.5).setDepth(5);
 
     this.makeButton(
-      width / 2, 205, 270, 56,
-      '▶  PLAY', 0xffc84a, '#17234d',
+      width / 2, 265, 270, 56,
+      '▶  ابدأ اللعب', 0xffc84a, '#17234d',
       () => this.scene.start('GameScene')
     );
 
     this.makeButton(
-      width / 2, 276, 270, 56,
-      '▣  HOW TO PLAY', 0x7868c8, '#ffffff',
+      width / 2, 340, 270, 56,
+      '▣  طريقة اللعب', 0x7868c8, '#ffffff',
       () => this.showHowToPlay()
     );
 
     this.makeButton(
-      width / 2, 347, 270, 56,
-      '⚙  SETTINGS', 0x6558b5, '#ffffff',
+      width / 2, 415, 270, 56,
+      '⚙  الإعدادات', 0x6558b5, '#ffffff',
       () => this.showSettings()
     );
 
     this.add.text(
       width / 2,
       height - 18,
-      'PICK UP PACKAGES • AVOID CARS • BEAT THE TIMER',
+      'اجمع الطرود • تجنّب السيارات • اسبق الوقت',
       {
-        fontFamily: 'Arial, sans-serif',
-        fontSize: '12px',
+        fontFamily: 'Tahoma, Arial, sans-serif',
+        fontSize: '14px',
         fontStyle: 'bold',
         color: '#ffffff',
         stroke: '#17234d',
-        strokeThickness: 4,
-        letterSpacing: 1
+        strokeThickness: 4
       }
     ).setOrigin(0.5).setDepth(5);
 
     this.input.keyboard?.on('keydown-ENTER', () => {
-      this.scene.start('GameScene');
+      if (!this.modal) this.scene.start('GameScene');
     });
 
     this.input.keyboard?.on('keydown-ESC', () => {
@@ -166,7 +171,6 @@ export default class MainMenuScene extends Phaser.Scene {
 
     g.fillStyle(0xffd0a2, 1);
     g.fillRect(x - 12, y - 108, 24, 28);
-
     g.fillStyle(0x2677d0, 1);
     g.fillRect(x - 16, y - 116, 32, 11);
     g.fillRect(x - 11, y - 78, 22, 30);
@@ -208,6 +212,25 @@ export default class MainMenuScene extends Phaser.Scene {
     g.lineBetween(x - 12, y - 60, x - 12, y - 35);
   }
 
+  drawThief(x, groundY) {
+    // الحرامي واقف على العشب وراء الروبوت، ويتحرك شوي فوق وتحت
+    const thief = this.add.image(x, groundY, 'menuThief')
+      .setOrigin(0.5, 1)
+      .setDepth(3);
+
+    // نكبّره لين يصير طوله تقريباً 90 بكسل مهما كان حجم الصورة
+    thief.setScale(90 / thief.height);
+
+    this.tweens.add({
+      targets: thief,
+      y: groundY - 6,
+      duration: 500,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.inOut'
+    });
+  }
+
   makeButton(x, y, width, height, label, fillColor, textColor, onClick) {
     const button = this.add.rectangle(x, y, width, height, fillColor)
       .setStrokeStyle(4, 0x17234d, 1)
@@ -215,8 +238,8 @@ export default class MainMenuScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
 
     const text = this.add.text(x, y, label, {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '21px',
+      fontFamily: 'Tahoma, Arial, sans-serif',
+      fontSize: '22px',
       fontStyle: 'bold',
       color: textColor
     }).setOrigin(0.5).setDepth(7);
@@ -238,28 +261,31 @@ export default class MainMenuScene extends Phaser.Scene {
 
   showHowToPlay() {
     this.showModal(
-      'HOW TO PLAY',
-      'Use the arrow keys to guide the robot. Pick up each package, then deliver it to the matching destination. Avoid cars and finish before time or battery runs out.',
-      'BACK'
+      'طريقة اللعب',
+      'استخدم الأسهم لتحريك الروبوت. التقط كل طرد ثم أوصله إلى وجهته الصحيحة. تجنّب السيارات وأنهِ المهمة قبل أن ينتهي الوقت أو البطارية.',
+      'رجوع'
     );
   }
 
   showSettings() {
-    const soundText = this.sound.mute ? 'SOUND: OFF' : 'SOUND: ON';
+    const soundText = this.sound.mute ? 'الصوت: متوقف' : 'الصوت: يعمل';
 
     this.showModal(
-      'SETTINGS',
-      `${soundText}\nClick the button below to toggle game sound.`,
-      this.sound.mute ? 'TURN SOUND ON' : 'TURN SOUND OFF',
+      'الإعدادات',
+      `${soundText}\nاضغط الزر بالأسفل لتشغيل الصوت أو إيقافه.`,
+      this.sound.mute ? 'تشغيل الصوت' : 'إيقاف الصوت',
       () => {
         this.sound.mute = !this.sound.mute;
-        this.closeModal();
         this.showSettings();
-      }
+      },
+      // زر الرجوع الجديد
+      'رجوع',
+      () => this.closeModal()
     );
   }
 
-  showModal(title, body, buttonLabel, action = () => this.closeModal()) {
+  // backLabel و backAction اختياريين: إذا انرسلوا يطلع زر ثاني جنب الزر الأول
+  showModal(title, body, buttonLabel, action = () => this.closeModal(), backLabel = null, backAction = null) {
     this.closeModal();
 
     this.modal = this.add.container(0, 0).setDepth(20);
@@ -274,7 +300,7 @@ export default class MainMenuScene extends Phaser.Scene {
       height,
       0x10182f,
       0.72
-    );
+    ).setInteractive(); // يمنع الضغط على أزرار المنيو اللي ورا النافذة
 
     const panel = this.add.rectangle(
       width / 2,
@@ -289,8 +315,8 @@ export default class MainMenuScene extends Phaser.Scene {
       height / 2 - 100,
       title,
       {
-        fontFamily: 'Arial, sans-serif',
-        fontSize: '28px',
+        fontFamily: 'Tahoma, Arial, sans-serif',
+        fontSize: '30px',
         fontStyle: 'bold',
         color: '#17234d'
       }
@@ -301,47 +327,46 @@ export default class MainMenuScene extends Phaser.Scene {
       height / 2 - 15,
       body,
       {
-        fontFamily: 'Arial, sans-serif',
-        fontSize: '18px',
+        fontFamily: 'Tahoma, Arial, sans-serif',
+        fontSize: '19px',
         color: '#263452',
         align: 'center',
+        rtl: true,
         wordWrap: { width: 470 },
         lineSpacing: 8
       }
     ).setOrigin(0.5);
 
-    const actionButton = this.add.rectangle(
-      width / 2,
-      height / 2 + 100,
-      230,
-      52,
-      0x7868c8
-    )
+    this.modal.add([shade, panel, heading, message]);
+
+    // زر واحد في النص، أو زرين جنب بعض إذا فيه زر رجوع
+    const hasBack = backLabel !== null;
+    const mainX = hasBack ? width / 2 + 120 : width / 2;
+
+    this.addModalButton(mainX, height / 2 + 100, hasBack ? 220 : 230, buttonLabel, 0x7868c8, action);
+
+    if (hasBack) {
+      this.addModalButton(width / 2 - 120, height / 2 + 100, 220, backLabel, 0x8a93a8, backAction || (() => this.closeModal()));
+    }
+  }
+
+  addModalButton(x, y, w, label, color, onClick) {
+    const btn = this.add.rectangle(x, y, w, 52, color)
       .setStrokeStyle(3, 0x17234d, 1)
       .setInteractive({ useHandCursor: true });
 
-    const actionText = this.add.text(
-      width / 2,
-      height / 2 + 100,
-      buttonLabel,
-      {
-        fontFamily: 'Arial, sans-serif',
-        fontSize: '17px',
-        fontStyle: 'bold',
-        color: '#ffffff'
-      }
-    ).setOrigin(0.5);
+    const txt = this.add.text(x, y, label, {
+      fontFamily: 'Tahoma, Arial, sans-serif',
+      fontSize: '19px',
+      fontStyle: 'bold',
+      color: '#ffffff'
+    }).setOrigin(0.5);
 
-    actionButton.on('pointerdown', action);
+    btn.on('pointerover', () => { btn.setScale(1.04); txt.setScale(1.04); });
+    btn.on('pointerout', () => { btn.setScale(1); txt.setScale(1); });
+    btn.on('pointerdown', onClick);
 
-    this.modal.add([
-      shade,
-      panel,
-      heading,
-      message,
-      actionButton,
-      actionText
-    ]);
+    this.modal.add([btn, txt]);
   }
 
   closeModal() {
