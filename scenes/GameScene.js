@@ -1,3 +1,7 @@
+import SoundEffects from '../thief/SoundEffects.js';
+import DangerEffects from '../thief/DangerEffects.js';
+import ThiefInteraction from '../thief/ThiefInteraction.js';
+import Thief from '../thief/Thief.js';
 import PackageManager from '../packages/PackageManager.js';
 import Player from '../player/Player.js';
 import TimerBattery from '../timer/GameTimer.js';
@@ -9,7 +13,7 @@ import {
 } from '../levels/tiles.js';
 
 const T = CONFIG.TILE * CONFIG.SCALE; // 48 بكسل
-const DEBUG = true;            // G شبكة، N/B مراحل، رقم البلاطة تحت الماوس
+const DEBUG = false;            // G شبكة، N/B مراحل، رقم البلاطة تحت الماوس
 const DEBUG_TEST_ROBOT = false; // روبوت تجريبي بالأسهم — زميل الحركة يطفيه ويحط روبوته
 
 export default class GameScene extends Phaser.Scene {
@@ -29,6 +33,7 @@ export default class GameScene extends Phaser.Scene {
   frameWidth: CONFIG.TILE, frameHeight: CONFIG.TILE,
   });
   PackageManager.preload(this);
+  this.load.image('thief', 'assets/thief/thief.png');
 }
 
   create() {
@@ -61,22 +66,27 @@ export default class GameScene extends Phaser.Scene {
     const W = this.COLS * T, H = this.ROWS * T;
     this.physics.world.setBounds(0, 0, W, H);
     this.cameras.main.setBounds(0, 0, W, H);
+    this.cameras.main.setViewport(
+    0, 80, CONFIG.WIDTH, CONFIG.HEIGHT - 80
+);
     this.cameras.main.centerOn(this.spawns.robot.x, this.spawns.robot.y);
 
     // ========== مكان شغل الزملاء ==========
 const { x, y } = this.spawns.robot;
 
 this.player = new Player(this, x, y);
+this.thief = new Thief(this, x + 384, y);
+this.thiefInteraction = new ThiefInteraction(this);
+this.dangerEffects = new DangerEffects(this);
+this.soundEffects = new SoundEffects(this);
+
+this.input.keyboard.once('keydown', () => {
+    this.soundEffects.audio.resume();
+});
 //ريماس وسن
 this.packageManager = new PackageManager(this, this.player);
 this.events.once('allPackagesDelivered', () => {
     this.events.emit('win');
-
-    if (this.hasNextLevel()) {
-        this.time.delayedCall(2000, () => {
-            this.nextLevel();
-        });
-    }
 });
 
 this.physics.add.collider(this.player, this.walls);
@@ -102,7 +112,7 @@ this.events.once('win', () => {
     this.physics.pause();
 });
 this.timerBattery.start();
-this.timerBattery.createHUD();
+
   }
 
   // ------------------------------------------------ المراحل
@@ -330,6 +340,10 @@ this.timerBattery.createHUD();
 
 update() {
 if (this.player) this.player.update();
+if (this.thief) this.thief.update(this.player);
+if (this.thiefInteraction) this.thiefInteraction.update();
+if (this.dangerEffects) this.dangerEffects.update();
+if (this.soundEffects) this.soundEffects.update();
 
 if (!this.testRobot) return;
     const s = 250, k = this.cursors;
