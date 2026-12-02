@@ -34,12 +34,11 @@ console.log('After:', timer.timeLeft);
 
             timer.checkGameOver();
 
-            scene.player.setTint(0xff3333);
+            // ينقص من البطارية + صوت اصطدام + وميض أحمر (والروبوت يظل أحمر 3 ثواني)
+            scene.hurtPlayer(15, 3000);
 
             scene.time.delayedCall(3000, () => {
-                scene.player.clearTint();
                 this.canHit = true;
-            
             });
         }
     }

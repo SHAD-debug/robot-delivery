@@ -25,24 +25,35 @@ constructor(scene, x, y) {
     this.speed = 150;
 }
 
+// السرعة مربوطة بالبطارية:
+// بطارية 100% = السرعة كاملة، وكل ما نقصت تنقص السرعة لين 40% منها
+// وإذا خلصت البطارية (0) يوقف اللاعب
+getCurrentSpeed() {
+    const battery = this.scene.registry.get('battery') ?? 100;
+    if (battery <= 0) return 0;
+    return this.speed * (0.4 + 0.6 * (battery / 100));
+}
+
 update() {
+    const speed = this.getCurrentSpeed();
+
     this.setVelocity(0, 0);
 
     if (this.cursors.left.isDown) {
-        this.setVelocityX(-this.speed);
+        this.setVelocityX(-speed);
     }
     else if (this.cursors.right.isDown) {
-        this.setVelocityX(this.speed);
+        this.setVelocityX(speed);
     }
 
     if (this.cursors.up.isDown) {
-        this.setVelocityY(-this.speed);
+        this.setVelocityY(-speed);
     }
     else if (this.cursors.down.isDown) {
-        this.setVelocityY(this.speed);
+        this.setVelocityY(speed);
     }
 
-    this.body.velocity.normalize().scale(this.speed);
+    this.body.velocity.normalize().scale(speed);
 }
 
 addWallCollision(walls) {

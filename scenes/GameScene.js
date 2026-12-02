@@ -34,6 +34,10 @@ export default class GameScene extends Phaser.Scene {
   });
   PackageManager.preload(this);
   this.load.image('thief', 'assets/thief/thief.png');
+  // صوت الاصطدام (بالقمع أو الحرامي)
+  if (!this.cache.audio.exists('collision')) {
+    this.load.audio('collision', 'assets/audio/collision.ogg');
+  }
 }
 
   create() {
@@ -90,9 +94,31 @@ this.events.once('allPackagesDelivered', () => {
 });
 
 this.physics.add.collider(this.player, this.walls);
-this.physics.add.collider(this.player, this.obstacles);
+// الاصطدام بقمع أو حاجز: ينقص من البطارية مرة وحدة كل ثانية (مو كل فريم)
+this.lastObstacleHit = 0;
+this.physics.add.collider(this.player, this.obstacles, () => {
+    if (this.time.now - this.lastObstacleHit < 1000) return;
+    this.lastObstacleHit = this.time.now;
+    this.hurtPlayer(5);
+});
 this.cameras.main.startFollow(this.player);
+// أخذ البطارية الخضرا: تشحن 25% وتختفي
+this.physics.add.overlap(this.player, this.batteries, (player, battery) => {
+    if (battery.getData('taken')) return;
+    battery.setData('taken', true);
+    battery.destroy();
+    this.timerBattery?.recharge();
+    this.cameras.main.flash(200, 80, 255, 120); // وميض أخضر
+});
 
+// المرور فوق البركة الزرقا: ينقص من البطارية مرة وحدة كل ثانية
+this.lastPuddleHit = 0;
+this.physics.add.overlap(this.player, this.puddles, () => {
+    if (this.time.now - this.lastPuddleHit < 1000) return;
+    this.lastPuddleHit = this.time.now;
+    this.timerBattery?.hitPuddle();
+    this.cameras.main.flash(150, 60, 140, 255); // وميض أزرق
+});
 //ريماس ووسن
      this.scene.stop('UIScene');
 this.scene.launch('UIScene');
@@ -113,6 +139,26 @@ this.events.once('win', () => {
 });
 this.timerBattery.start();
 
+  }
+
+  // ------------------------------------------------ الضرر
+  // ينقص من البطارية + صوت اصطدام + وميض أحمر + هزة خفيفة
+  hurtPlayer(amount, tintMs = 300) {
+    if (!this.timerBattery || this.timerBattery.gameOver) return;
+
+    this.timerBattery.damage(amount);
+
+    if (this.cache.audio.exists('collision')) {
+      this.sound.play('collision', { volume: 0.6 });
+    } else {
+      this.soundEffects?.hit();
+    }
+
+    this.cameras.main.flash(250, 255, 40, 40);
+    this.cameras.main.shake(150, 0.004);
+
+    this.player.setTint(0xff3333);
+    this.time.delayedCall(tintMs, () => this.player?.clearTint());
   }
 
   // ------------------------------------------------ المراحل

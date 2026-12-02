@@ -62,6 +62,18 @@ export default class TimerBattery {
         this.checkGameOver();
     }
 
+    // Damage from cones, barriers and the thief
+    damage(amount) {
+        if (this.gameOver) return;
+
+        this.battery = this.scene.registry.get('battery');
+        this.battery = Math.max(0, this.battery - amount);
+
+        this.scene.registry.set('battery', this.battery);
+
+        this.checkGameOver();
+    }
+
     // Reset timer and battery
     reset() {
         this.timeLeft = this.scene.rules.time;

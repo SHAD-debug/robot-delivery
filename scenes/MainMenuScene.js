@@ -262,7 +262,10 @@ export default class MainMenuScene extends Phaser.Scene {
   showHowToPlay() {
     this.showModal(
       'طريقة اللعب',
-      'استخدم الأسهم لتحريك الروبوت. التقط كل طرد ثم أوصله إلى وجهته الصحيحة. تجنّب السيارات وأنهِ المهمة قبل أن ينتهي الوقت أو البطارية.',
+      'استخدم الأسهم لتحريك الروبوت، والتقط الطرد وأوصله لوجهته.\n' +
+      'انتبه: الوجهة مرة تكون حسب الرقم ومرة حسب اللون، ومن المرحلة الثالثة لازم لون الطرد يطابق لون الوجهة.\n' +
+      'احذر الحرامي! يلحقك، وإذا لمسك تنقص البطارية.\n' +
+      'تجنّب الأقماع والبرك، وخذ البطاريات الخضراء لتشحن، وأنهِ المهمة قبل أن ينتهي الوقت أو البطارية.',
       'رجوع'
     );
   }
@@ -305,14 +308,14 @@ export default class MainMenuScene extends Phaser.Scene {
     const panel = this.add.rectangle(
       width / 2,
       height / 2,
-      560,
-      300,
+      620,
+      400,
       0xffefd5
     ).setStrokeStyle(6, 0x17234d, 1);
 
     const heading = this.add.text(
       width / 2,
-      height / 2 - 100,
+      height / 2 - 160,
       title,
       {
         fontFamily: 'Tahoma, Arial, sans-serif',
@@ -324,15 +327,15 @@ export default class MainMenuScene extends Phaser.Scene {
 
     const message = this.add.text(
       width / 2,
-      height / 2 - 15,
+      height / 2 - 10,
       body,
       {
         fontFamily: 'Tahoma, Arial, sans-serif',
-        fontSize: '19px',
+        fontSize: '18px',
         color: '#263452',
         align: 'center',
         rtl: true,
-        wordWrap: { width: 470 },
+        wordWrap: { width: 560 },
         lineSpacing: 8
       }
     ).setOrigin(0.5);
@@ -343,10 +346,10 @@ export default class MainMenuScene extends Phaser.Scene {
     const hasBack = backLabel !== null;
     const mainX = hasBack ? width / 2 + 120 : width / 2;
 
-    this.addModalButton(mainX, height / 2 + 100, hasBack ? 220 : 230, buttonLabel, 0x7868c8, action);
+    this.addModalButton(mainX, height / 2 + 150, hasBack ? 220 : 230, buttonLabel, 0x7868c8, action);
 
     if (hasBack) {
-      this.addModalButton(width / 2 - 120, height / 2 + 100, 220, backLabel, 0x8a93a8, backAction || (() => this.closeModal()));
+      this.addModalButton(width / 2 - 120, height / 2 + 150, 220, backLabel, 0x8a93a8, backAction || (() => this.closeModal()));
     }
   }
 
